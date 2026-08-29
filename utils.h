@@ -3,9 +3,10 @@
 #include <string.h>
 #include <stdbool.h>
 #include <assert.h>
-#include <inttypes.h>
+#include <stdlib.h>
 #include <stdint.h>
 #include <malloc.h>
+#include <time.h>
 
 #define BG_COLOR CLITERAL(Color){0,0,0,0}   // R8BG8A8 values of BG color
 #define FG_COLOR CLITERAL(Color){255, 255, 255, 255} // R8BG8A8 values of FG color
@@ -34,6 +35,7 @@ typedef struct
     bool keypad[16];       // KeyPad of Chip8
     char rom_name[64];     // Current ROM being executed
     uint16_t *stack_ptr;
+    bool is_running;        // Flag to indicate if the emulator is running
 
 } chip8_t;
 
@@ -53,10 +55,14 @@ void set_config_from_args(config_t *config);
 /* Initializes window with set config */
 void init_window(config_t *config);
 /* Handles the user input */
-void handle_input(chip8_t *chip8, config_t *config);
+void handle_input(chip8_t *chip8);
 /* Initializes CHIP8 machine */
 void init_chip8(chip8_t *chip8, char *rom_name);
 /* Emulates CHIP8 instructions */
 void emulate_instruction(chip8_t *chip8, inst_t *inst, config_t *config);
 /* Updates screen pixels */
 void update_screen(chip8_t* chip8, config_t* config);
+/* Generates a random number between 0 and 255 */
+int random_num();
+/* Update delay and sound timers */
+void update_timers(chip8_t *chip8);
