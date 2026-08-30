@@ -204,7 +204,7 @@ void update_screen(chip8_t *chip8, config_t *config)
 }
 
 int random_num()
-{;
+{
     return (rand() % 256);
 }
 

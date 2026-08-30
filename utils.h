@@ -10,14 +10,14 @@
 #include <math.h>
 
 #define BG_COLOR CLITERAL(Color){0, 0, 0, 0}         // R8BG8A8 values of BG color
-#define FG_COLOR CLITERAL(Color){255, 255, 255, 255} // R8BG8A8 values of FG color
+#define FG_COLOR CLITERAL(Color){22, 245, 41, 255} // R8BG8A8 values of FG color
 
 #define SAMPLE_RATE 44100.0f
 #define FREQUENCY 440.0f // Hz
 #define PHASE_INCREMENT (2.0f * (float)PI * FREQUENCY / SAMPLE_RATE)
 #define AMPLITUDE 0.5f
 
-#define CPU_HZ  400.0f
+#define CPU_HZ  350.0f
 #define CPU_STEP (1.0f / CPU_HZ)
 #define TIMER_STEP (1.0f / 60.0f)
 
