@@ -20,8 +20,6 @@ void init_window(config_t *config)
 
 void gen_square_wave(void *buffer, unsigned int frames)
 {
-    // LoadAudioStream() was created with 32-bit samples, so raylib provides
-    // a buffer of 32-bit floats here.  Writing doubles would overrun it.
     float *samples = (float *)buffer;
     for (unsigned int i = 0; i < frames; i++)
     {
