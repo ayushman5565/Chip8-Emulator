@@ -1,6 +1,6 @@
 CC = gcc
 BINARY = bin
-FLAGS = -Wall -Wextra -O3 -DDEBUG
+FLAGS = -Wall -Wextra -DDEBUG
 
 all: $(BINARY)
 

@@ -1,5 +1,7 @@
 #include "utils.h"
 
+static double phase = 0.0f;
+
 void set_config_from_args(config_t *config)
 {
     /* TODO -> Add functionality to take use user args passed in terminal */
@@ -14,6 +16,43 @@ void init_window(config_t *config)
     InitWindow(config->WINDOW_WIDTH * config->scale_factor,
                config->WINDOW_HEIGHT * config->scale_factor,
                config->WINDOW_NAME);
+}
+
+void gen_square_wave(void *buffer, unsigned int frames)
+{
+    // LoadAudioStream() was created with 32-bit samples, so raylib provides
+    // a buffer of 32-bit floats here.  Writing doubles would overrun it.
+    float *samples = (float *)buffer;
+    for (unsigned int i = 0; i < frames; i++)
+    {
+        // Square wave: 1 if phase < PI and -1 if phase >= PI
+        samples[i] = (phase < PI) ? (float)AMPLITUDE : -(float)AMPLITUDE;
+        phase += PHASE_INCREMENT;
+        if (phase >= 2.0f * PI)
+            phase -= 2.0f * PI;
+    }
+}
+
+AudioStream init_audio()
+{
+    InitAudioDevice();
+    if (!IsAudioDeviceReady())
+    {
+        fprintf(stderr, "Could not initialize audio device\n");
+        // InitWindow() can fail independently (for example, in a headless
+        // session).  Do not close a window that raylib never initialized.
+        if (IsWindowReady())
+            CloseWindow();
+        exit(1);
+    }
+    // Lower the buffer lower the latency but higher the CPU usage.
+    SetAudioStreamBufferSizeDefault(512);
+    // Creating a mono audio stream
+    AudioStream stream = LoadAudioStream(SAMPLE_RATE, 32, 1);
+    SetAudioStreamVolume(stream, 1.0f);
+    SetAudioStreamCallback(stream, gen_square_wave);
+
+    return stream;
 }
 
 void handle_input(chip8_t *chip8)
@@ -143,7 +182,6 @@ void init_chip8(chip8_t *chip8, char *rom_name)
     memcpy(&(chip8->ram[0x00]), &font, sizeof(font));
 
     /* Initialize Audio systems */
-    
 }
 
 void update_screen(chip8_t *chip8, config_t *config)
@@ -166,13 +204,11 @@ void update_screen(chip8_t *chip8, config_t *config)
 }
 
 int random_num()
-{
-    uint64_t now = time(NULL);
-    srand(now);
+{;
     return (rand() % 256);
 }
 
-void update_timers(chip8_t *chip8)
+void update_timers(chip8_t *chip8, AudioStream stream)
 {
     if (chip8->delay_timer > 0)
     {
@@ -181,6 +217,11 @@ void update_timers(chip8_t *chip8)
     if (chip8->sound_timer > 0)
     {
         chip8->sound_timer--;
+        PlayAudioStream(stream);
+    }
+    else
+    {
+        PauseAudioStream(stream);
     }
 }
 
@@ -283,7 +324,6 @@ void emulate_instruction(chip8_t *chip8, inst_t *inst, config_t *config)
             break;
         case 0x05:
             /* 8XY5 : VY is subtracted from VX. VF is set to 0 when there's an underflow, and 1 when there is not. (i.e. VF set to 1 if VX >= VY and 0 if not). */
-            chip8->V[inst->X] -= chip8->V[inst->Y];
             if (chip8->V[inst->Y] > chip8->V[inst->X])
             {
                 chip8->V[0xF] = 0;
@@ -292,6 +332,7 @@ void emulate_instruction(chip8_t *chip8, inst_t *inst, config_t *config)
             {
                 chip8->V[0xF] = 1;
             }
+            chip8->V[inst->X] -= chip8->V[inst->Y];
             break;
         case 0x06:
             /* 8XY6 : Shifts VX to the right by 1, then stores the least significant bit of VX prior to the shift into VF. */
